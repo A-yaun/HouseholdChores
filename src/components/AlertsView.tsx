@@ -104,10 +104,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       {/* Header & Push Permission Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
             Push Notifications &amp; Priority Alerts
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
             Customize deadline reminders for each chore priority and send live push alerts across your household.
           </p>
         </div>
@@ -115,7 +115,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           <button
             type="button"
             onClick={() => onSendTestAlert('high')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-white/[0.24] transition-colors whitespace-nowrap cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             Send Test Alert
@@ -123,7 +123,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
           <button
             type="button"
             onClick={onRequestBrowserPush}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="ms-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer"
           >
             <BellRing className="w-3.5 h-3.5" />
             {pushPermission === 'granted' ? 'Browser Push Active' : 'Enable Browser Push'}
@@ -133,14 +133,14 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
 
       {/* Browser Push & Quiet Hours Overview */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+              <p className="text-sm font-bold text-zinc-950 dark:text-white">
                 Web Push Delivery
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 {pushPermission === 'granted'
                   ? 'Browser notifications are authorized and active for upcoming deadlines.'
                   : pushPermission === 'denied'
@@ -163,20 +163,20 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   });
                 }
               }}
-              className="w-4 h-4 accent-blue-600"
+              className="w-4 h-4 accent-indigo-500"
             />
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Push</span>
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Push</span>
           </label>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 flex items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <Moon className="w-5 h-5 text-slate-600 dark:text-slate-300 shrink-0 mt-0.5" />
+            <Moon className="w-5 h-5 text-zinc-600 dark:text-zinc-300 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-bold text-slate-900 dark:text-white">
+              <p className="text-sm font-bold text-zinc-950 dark:text-white">
                 Night Quiet Hours (10 PM – 7 AM)
               </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                 Silences Low and Medium priority push pings overnight while keeping overdue alerts in your feed.
               </p>
             </div>
@@ -191,31 +191,31 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   quietHoursEnabled: e.target.checked,
                 })
               }
-              className="w-4 h-4 accent-blue-600"
+              className="w-4 h-4 accent-indigo-500"
             />
-            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">Quiet</span>
+            <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">Quiet</span>
           </label>
         </div>
       </div>
 
       {/* Customizable Priority Alert Matrix */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
+          <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
             Customizable Alerts by Task Priority
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
             Set custom deadline lead times and delivery channels for High, Medium, and Low priority chores.
           </p>
         </div>
-        <div className="divide-y divide-slate-100 dark:divide-slate-800">
+        <div className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
           {(['high', 'medium', 'low'] as PriorityLevel[]).map((prio) => {
             const rule = alertSettings.rules[prio];
             const meta = PRIORITY_META[prio];
             return (
               <div
                 key={prio}
-                className="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                className="p-5 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
               >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -224,7 +224,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                       type="checkbox"
                       checked={rule.enabled}
                       onChange={(e) => updatePriorityRule(prio, { enabled: e.target.checked })}
-                      className="w-4 h-4 accent-blue-600 cursor-pointer"
+                      className="w-4 h-4 accent-indigo-500 cursor-pointer"
                     />
                     <label
                       htmlFor={`enable-${prio}`}
@@ -233,12 +233,12 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                       {meta.label}
                     </label>
                   </div>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 pl-6">{meta.desc}</p>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 pl-6">{meta.desc}</p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 pl-6 lg:pl-0">
                   <div className="flex items-center gap-2">
-                    <label htmlFor={`lead-${prio}`} className="text-xs text-slate-500 dark:text-slate-400">
+                    <label htmlFor={`lead-${prio}`} className="text-xs text-zinc-500 dark:text-zinc-400">
                       Remind:
                     </label>
                     <select
@@ -248,10 +248,10 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                       onChange={(e) =>
                         updatePriorityRule(prio, { leadMinutes: Number(e.target.value) })
                       }
-                      className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
                     >
                       {LEAD_OPTIONS.map((opt) => (
-                        <option key={opt.minutes} value={opt.minutes}>
+                        <option key={opt.minutes} value={opt.minutes} className="bg-white dark:bg-zinc-950">
                           {opt.label}
                         </option>
                       ))}
@@ -259,7 +259,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <label htmlFor={`channel-${prio}`} className="text-xs text-slate-500 dark:text-slate-400">
+                    <label htmlFor={`channel-${prio}`} className="text-xs text-zinc-500 dark:text-zinc-400">
                       Channel:
                     </label>
                     <select
@@ -269,18 +269,18 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                       onChange={(e) =>
                         updatePriorityRule(prio, { channel: e.target.value as AlertChannel })
                       }
-                      className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-100 disabled:opacity-50"
                     >
-                      <option value="push_and_app">Push + In-App</option>
-                      <option value="app_only">In-App Only</option>
-                      <option value="muted">Muted</option>
+                      <option value="push_and_app" className="bg-white dark:bg-zinc-950">Push + In-App</option>
+                      <option value="app_only" className="bg-white dark:bg-zinc-950">In-App Only</option>
+                      <option value="muted" className="bg-white dark:bg-zinc-950">Muted</option>
                     </select>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => onSendTestAlert(prio)}
-                    className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                    className="px-3 py-1.5 text-xs font-medium rounded-full border border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.08] cursor-pointer whitespace-nowrap"
                   >
                     Test {prio}
                   </button>
@@ -294,36 +294,36 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
       {/* Upcoming Deadline Queue & Live Feed */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Upcoming Triggered Deadlines */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-white/[0.06]">
+            <h3 className="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+              <Clock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Upcoming Deadline Queue
             </h3>
-            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
               {upcomingAlerts.length} active
             </span>
           </div>
 
           {upcomingAlerts.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 py-8 text-center">
               All chores are well ahead of your configured reminder thresholds.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
               {upcomingAlerts.map((item) => {
                 const assignee = memberMap.get(item.chore.assigneeId);
                 return (
                   <li key={item.chore.id} className="py-3 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                      <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 truncate">
                         {item.chore.title}
                       </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                         <span
                           className={
                             item.isOverdue
-                              ? 'text-red-600 dark:text-red-400 font-semibold'
+                              ? 'text-rose-600 dark:text-rose-400 font-semibold'
                               : 'text-amber-600 dark:text-amber-400 font-medium'
                           }
                         >
@@ -336,7 +336,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onRemindChore(item.chore)}
-                        className="px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                        className="px-3 py-1.5 text-xs font-medium rounded-full border border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.08] cursor-pointer"
                       >
                         Ping
                       </button>
@@ -344,7 +344,7 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
                         type="button"
                         onClick={() => onCompleteChore(item.chore.id)}
                         aria-label={`Complete ${item.chore.title}`}
-                        className="p-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                        className="p-2 rounded-full bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5" />
                       </button>
@@ -357,41 +357,41 @@ export const AlertsView: React.FC<AlertsViewProps> = ({
         </div>
 
         {/* Live Notification Feed */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-              <Bell className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-white/[0.06]">
+            <h3 className="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-2">
+              <Bell className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Recent Alerts Feed
             </h3>
             <button
               type="button"
               onClick={onMarkAllRead}
-              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+              className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
             >
               Mark all read
             </button>
           </div>
 
           {notifications.length === 0 ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400 py-8 text-center">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400 py-8 text-center">
               No notifications yet.
             </p>
           ) : (
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800 max-h-[340px] overflow-y-auto">
+            <ul className="divide-y divide-zinc-100 dark:divide-white/[0.06] max-h-[340px] overflow-y-auto">
               {notifications.map((n) => (
                 <li
                   key={n.id}
-                  className={`py-3 space-y-1 ${n.read ? 'opacity-70' : ''}`}
+                  className={`py-3 space-y-1 ${n.read ? 'opacity-65' : ''}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100">
                       {n.title}
                     </p>
                     <span className={`text-[11px] capitalize ${PRIORITY_META[n.priority].colorClass}`}>
                       {n.priority}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">{n.body}</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">{n.body}</p>
                 </li>
               ))}
             </ul>

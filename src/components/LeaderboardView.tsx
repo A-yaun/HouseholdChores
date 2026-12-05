@@ -46,16 +46,16 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
             Roommate Leaderboard
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
             Points earned from verified chore completions, on-time streaks, and weekly fairness equity.
           </p>
         </div>
-        <div className="text-sm text-slate-600 dark:text-slate-300 tabular-nums">
+        <div className="text-sm text-zinc-600 dark:text-zinc-300 tabular-nums">
           Fairness Equity Index:{' '}
-          <strong className="font-mono text-slate-900 dark:text-white">{fairness}/100</strong>
+          <strong className="font-mono text-zinc-950 dark:text-white">{fairness}/100</strong>
         </div>
       </div>
 
@@ -64,10 +64,10 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
         {topThree.map((entry) => (
           <div
             key={entry.member.id}
-            className={`rounded-2xl border p-5 flex flex-col justify-between gap-4 bg-white dark:bg-slate-900 ${
+            className={`rounded-3xl border p-6 flex flex-col justify-between gap-4 bg-white dark:bg-[#111116] transition-colors ${
               entry.rank === 1
-                ? 'border-blue-600 dark:border-blue-500'
-                : 'border-slate-200 dark:border-slate-800'
+                ? 'border-zinc-900 dark:border-white/30'
+                : 'border-zinc-200/90 dark:border-white/[0.08]'
             }`}
           >
             <div className="flex items-start justify-between gap-3">
@@ -79,10 +79,10 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   {entry.member.name.slice(0, 1)}
                 </span>
                 <div>
-                  <p className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
                     Rank #{entry.rank} · {entry.member.role}
                   </p>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-zinc-950 dark:text-white">
                     {entry.member.name}
                   </h3>
                 </div>
@@ -90,26 +90,26 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
               {entry.rank === 1 ? (
                 <Trophy className="w-5 h-5 text-amber-500 shrink-0" />
               ) : (
-                <Award className="w-5 h-5 text-slate-400 shrink-0" />
+                <Award className="w-5 h-5 text-zinc-400 shrink-0" />
               )}
             </div>
 
-            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
+            <div className="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-100 dark:border-white/[0.06] text-xs">
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Points</p>
-                <p className="font-mono font-bold text-base tabular-nums text-slate-900 dark:text-white">
+                <p className="text-zinc-500 dark:text-zinc-400">Points</p>
+                <p className="font-mono font-bold text-base tabular-nums text-zinc-950 dark:text-white">
                   {entry.member.points}
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">On-Time</p>
+                <p className="text-zinc-500 dark:text-zinc-400">On-Time</p>
                 <p className="font-mono font-bold text-base tabular-nums text-emerald-600 dark:text-emerald-400">
                   {entry.onTimeRate}%
                 </p>
               </div>
               <div>
-                <p className="text-slate-500 dark:text-slate-400">Streak</p>
-                <p className="font-mono font-bold text-base tabular-nums text-slate-900 dark:text-white inline-flex items-center gap-1">
+                <p className="text-zinc-500 dark:text-zinc-400">Streak</p>
+                <p className="font-mono font-bold text-base tabular-nums text-zinc-950 dark:text-white inline-flex items-center gap-1">
                   <Flame className="w-3.5 h-3.5 text-amber-500" />
                   {entry.member.streak}
                 </p>
@@ -120,29 +120,29 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       </div>
 
       {/* Full Standings Table */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+      <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-zinc-200/80 dark:border-white/[0.08] flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
             All Household Members
           </h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
+          <span className="text-xs text-zinc-500 dark:text-zinc-400">
             Click a roommate to act as them in this workspace
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                <th className="py-3 pl-5 pr-3">Rank</th>
+              <tr className="border-b border-zinc-200/80 dark:border-white/[0.08] text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                <th className="py-3 pl-6 pr-3">Rank</th>
                 <th className="py-3 px-3">Roommate</th>
                 <th className="py-3 px-3 text-right">Completed</th>
                 <th className="py-3 px-3 text-right">Share</th>
                 <th className="py-3 px-3 text-right">On-Time %</th>
                 <th className="py-3 px-3 text-right">Streak</th>
-                <th className="py-3 pl-3 pr-5 text-right">Total Points</th>
+                <th className="py-3 pl-3 pr-6 text-right">Total Points</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+            <tbody className="divide-y divide-zinc-100 dark:divide-white/[0.06] text-sm">
               {standings.map((entry) => {
                 const isSelected = entry.member.id === activeMemberId;
                 return (
@@ -150,11 +150,11 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                     key={entry.member.id}
                     className={`transition-colors ${
                       isSelected
-                        ? 'bg-blue-50/70 dark:bg-blue-950/30'
-                        : 'hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                        ? 'bg-indigo-50/60 dark:bg-indigo-500/[0.08]'
+                        : 'hover:bg-zinc-50 dark:hover:bg-white/[0.03]'
                     }`}
                   >
-                    <td className="py-3.5 pl-5 pr-3 font-mono font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
+                    <td className="py-3.5 pl-6 pr-3 font-mono font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums">
                       #{entry.rank}
                     </td>
                     <td className="py-3.5 px-3">
@@ -170,33 +170,33 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                           {entry.member.name.slice(0, 1)}
                         </span>
                         <div>
-                          <p className="font-semibold text-slate-900 dark:text-white">
+                          <p className="font-semibold text-zinc-950 dark:text-white">
                             {entry.member.name}
                             {isSelected && (
-                              <span className="ml-2 text-xs font-medium text-blue-600 dark:text-blue-400">
+                              <span className="ml-2 text-xs font-medium text-indigo-600 dark:text-indigo-400">
                                 (Active)
                               </span>
                             )}
                           </p>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
                             Rotation slot #{entry.member.rotationOrder + 1} · {entry.member.role}
                           </p>
                         </div>
                       </button>
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                       {entry.member.completedCount}
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                       {entry.sharePercent}%
                     </td>
                     <td className="py-3.5 px-3 text-right font-mono tabular-nums text-emerald-600 dark:text-emerald-400 font-medium">
                       {entry.onTimeRate}%
                     </td>
-                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-slate-700 dark:text-slate-300">
+                    <td className="py-3.5 px-3 text-right font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                       {entry.member.streak}w
                     </td>
-                    <td className="py-3.5 pl-3 pr-5 text-right font-mono font-bold tabular-nums text-slate-900 dark:text-white">
+                    <td className="py-3.5 pl-3 pr-6 text-right font-mono font-bold tabular-nums text-zinc-950 dark:text-white">
                       {entry.member.points}
                     </td>
                   </tr>
@@ -210,17 +210,17 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
       {/* Add Roommate Profile Form */}
       <form
         onSubmit={handleAdd}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col md:flex-row md:items-end justify-between gap-4"
+        className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 flex flex-col md:flex-row md:items-end justify-between gap-4"
       >
         <div className="space-y-1 flex-1">
-          <label htmlFor="new-roommate-name" className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-            <UserPlus className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+          <label htmlFor="new-roommate-name" className="text-sm font-bold text-zinc-950 dark:text-white flex items-center gap-1.5">
+            <UserPlus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             Add roommate to rotation
           </label>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Supports roommates with or without login accounts. New members join the Monday rotation automatically.
           </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center gap-3 pt-2.5">
             <input
               id="new-roommate-name"
               type="text"
@@ -231,7 +231,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                 if (nameError) setNameError(null);
               }}
               placeholder="Roommate name (e.g. Devon)"
-              className="flex-1 min-w-[200px] px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="flex-1 min-w-[200px] px-4 py-2 text-sm rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.03] text-zinc-950 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <div className="flex items-center gap-1.5" role="radiogroup" aria-label="Avatar color">
               {AVATAR_COLORS.map((hex) => (
@@ -243,7 +243,7 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
                   aria-checked={selectedColor === hex}
                   role="radio"
                   className={`w-7 h-7 rounded-full transition-transform cursor-pointer ${
-                    selectedColor === hex ? 'ring-2 ring-offset-2 ring-blue-600 dark:ring-offset-slate-900 scale-105' : ''
+                    selectedColor === hex ? 'ring-2 ring-offset-2 ring-indigo-500 dark:ring-offset-[#111116] scale-105' : ''
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -251,13 +251,13 @@ export const LeaderboardView: React.FC<LeaderboardViewProps> = ({
             </div>
             <button
               type="submit"
-              className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="ms-btn-primary px-5 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer"
             >
               Add Roommate
             </button>
           </div>
           {nameError && (
-            <p className="text-xs text-red-600 dark:text-red-400 pt-1">{nameError}</p>
+            <p className="text-xs text-rose-600 dark:text-rose-400 pt-1">{nameError}</p>
           )}
         </div>
       </form>

@@ -85,6 +85,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
   const triggerRenderRef = useRef<() => void>(() => {});
   const setCameraTargetRef = useRef<(roomId: RoomId | null) => void>(() => {});
   const syncSceneVisualsRef = useRef<() => void>(() => {});
+  const isFirstVisualSyncRef = useRef(true);
 
   selectedRoomRef.current = selectedRoomId;
   occupancyRef.current = occupancy;
@@ -126,7 +127,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const bgHex = isDarkRef.current ? 0x0b1120 : 0xe8eff7;
+    const bgHex = isDarkRef.current ? 0x09090d : 0xeceef2;
     scene.background = new THREE.Color(bgHex);
     scene.fog = new THREE.Fog(bgHex, 22, 42);
 
@@ -145,13 +146,13 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
 
     // 3-Point Warm/Cool Studio Lighting Rig
     const hemiLight = new THREE.HemisphereLight(
-      isDarkRef.current ? 0x94a3b8 : 0xdbeafe,
-      isDarkRef.current ? 0x1e293b : 0xb8a99a,
-      isDarkRef.current ? 0.65 : 0.95,
+      isDarkRef.current ? 0xc7d2fe : 0xdbeafe,
+      isDarkRef.current ? 0x27272a : 0xb8a99a,
+      isDarkRef.current ? 0.92 : 0.95,
     );
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5e4, isDarkRef.current ? 1.15 : 1.75);
+    const keyLight = new THREE.DirectionalLight(0xfff5e4, isDarkRef.current ? 1.5 : 1.75);
     keyLight.position.set(9, 14, 8);
     keyLight.castShadow = !isSoftwareGl;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -165,7 +166,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
     keyLight.shadow.normalBias = 0.02;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x93c5fd, isDarkRef.current ? 0.75 : 0.45);
+    const rimLight = new THREE.DirectionalLight(0xa5b4fc, isDarkRef.current ? 1.0 : 0.45);
     rimLight.position.set(-10, 8, -9);
     scene.add(rimLight);
 
@@ -261,24 +262,24 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
       });
     }
 
-    function syncSceneVisuals() {
+    function syncSceneVisuals(skipRender = false) {
       const dark = isDarkRef.current;
-      const nextBg = dark ? 0x0b1120 : 0xedf2f8;
+      const nextBg = dark ? 0x09090d : 0xeceef2;
       if (scene.background instanceof THREE.Color) {
         scene.background.setHex(nextBg);
       }
       if (scene.fog instanceof THREE.Fog) {
         scene.fog.color.setHex(nextBg);
       }
-      hemiLight.color.setHex(dark ? 0x94a3b8 : 0xdbeafe);
-      hemiLight.groundColor.setHex(dark ? 0x1e293b : 0xb8a99a);
-      hemiLight.intensity = dark ? 0.65 : 0.95;
-      keyLight.intensity = dark ? 1.15 : 1.75;
-      rimLight.intensity = dark ? 0.75 : 0.45;
-      apartment.wallMaterial.color.setHex(dark ? 0x263245 : 0xf6f8fb);
-      apartment.plinthMaterial.color.setHex(dark ? 0x1e293b : 0xdbe2ec);
-      apartment.warmLampLights[0].intensity = dark ? 1.9 : 0.45;
-      apartment.warmLampLights[1].intensity = dark ? 1.5 : 0.35;
+      hemiLight.color.setHex(dark ? 0xc7d2fe : 0xe0e7ff);
+      hemiLight.groundColor.setHex(dark ? 0x27272a : 0xb8a99a);
+      hemiLight.intensity = dark ? 0.92 : 0.95;
+      keyLight.intensity = dark ? 1.5 : 1.75;
+      rimLight.intensity = dark ? 1.0 : 0.45;
+      apartment.wallMaterial.color.setHex(dark ? 0x323544 : 0xf7f7f5);
+      apartment.plinthMaterial.color.setHex(dark ? 0x1d1f2a : 0xdcdfe6);
+      apartment.warmLampLights[0].intensity = dark ? 2.4 : 0.45;
+      apartment.warmLampLights[1].intensity = dark ? 1.9 : 0.35;
 
       const prog = progressRef.current;
       const occ = occupancyRef.current;
@@ -321,11 +322,13 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
         }
       }
 
-      requestRender();
+      if (!skipRender) {
+        requestRender();
+      }
     }
 
     triggerRenderRef.current = requestRender;
-    syncSceneVisualsRef.current = syncSceneVisuals;
+    syncSceneVisualsRef.current = () => syncSceneVisuals(false);
     setCameraTargetRef.current = (roomId: RoomId | null) => {
       if (!roomId) {
         desiredCamPos.copy(OVERVIEW_CAM_POS);
@@ -421,15 +424,17 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
       lastH = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-      requestRender();
+      renderer.setSize(w, h, false);
+      // Redraw immediately after setSize so the cleared drawing buffer is never left blank
+      controls.update();
+      renderer.render(scene, camera);
     });
     resizeObserver.observe(container);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
-    syncSceneVisuals();
+    syncSceneVisuals(true);
     controls.update();
     renderer.render(scene, camera);
 
@@ -455,6 +460,10 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
 
   // Re-sync 3D visuals whenever chores, occupancy, dark mode, or selected room changes
   useEffect(() => {
+    if (isFirstVisualSyncRef.current) {
+      isFirstVisualSyncRef.current = false;
+      return;
+    }
     syncSceneVisualsRef.current();
   }, [chores, occupancy, isDark, selectedRoomId]);
 
@@ -478,14 +487,14 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
       {/* 3D Interactive Floor Plan Viewport */}
-      <div className="lg:col-span-8 relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 min-h-[440px] lg:min-h-[580px] flex flex-col">
+      <div className="lg:col-span-8 relative rounded-3xl overflow-hidden border border-zinc-200/90 dark:border-white/[0.08] bg-[#ECEEF2] dark:bg-[#09090D] min-h-[440px] lg:min-h-[580px] flex flex-col">
         {/* Top-left minimal viewport title (no backdrop-blur over WebGL) */}
         <div className="absolute top-4 left-4 z-10 pointer-events-none flex items-center gap-3">
-          <div className="px-3.5 py-2 rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800">
-            <p className="text-xs font-semibold text-slate-900 dark:text-slate-100 leading-tight">
+          <div className="px-4 py-2 rounded-2xl bg-white/95 dark:bg-[#111116]/95 border border-zinc-200 dark:border-white/[0.1]">
+            <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100 leading-tight">
               Interactive 3D Floor Plan
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
               {occupiedCount} of 5 rooms occupied · Drag to orbit · Click any room
             </p>
           </div>
@@ -494,7 +503,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
         {/* Dedicated isolated mount div for Three.js canvas */}
         {webglError ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{webglError}</p>
+            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{webglError}</p>
           </div>
         ) : (
           <div
@@ -506,28 +515,28 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
           />
         )}
 
-        {/* Collapsible Bottom Control Dock (Zero Mid-Screen Occlusion) */}
-        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(94%,680px)] flex flex-col items-center pointer-events-none">
+        {/* Collapsible Bottom Control Dock (Zero Mid-Screen Occlusion, MotionSites Pill Rail) */}
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 w-[min(94%,700px)] flex flex-col items-center pointer-events-none">
           <button
             type="button"
             onClick={() => setDockCollapsed((c) => !c)}
             aria-label={dockCollapsed ? 'Show 3D room controls' : 'Hide 3D room controls'}
-            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            className="pointer-events-auto mb-1.5 inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/95 dark:bg-[#111116]/95 border border-zinc-200 dark:border-white/[0.12] text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-white/[0.24] transition-colors cursor-pointer"
           >
             {dockCollapsed ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             <span className="whitespace-nowrap">{dockCollapsed ? 'Show Controls' : 'Hide Controls'}</span>
           </button>
 
           {!dockCollapsed && (
-            <div className="pointer-events-auto w-full rounded-xl bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 p-2 flex flex-wrap items-center justify-between gap-1.5">
+            <div className="pointer-events-auto w-full rounded-full bg-white/95 dark:bg-[#111116]/95 border border-zinc-200 dark:border-white/[0.1] p-1.5 flex flex-wrap items-center justify-between gap-1">
               <div className="flex items-center gap-1 flex-wrap">
                 <button
                   type="button"
                   onClick={() => handleSelectRoom(null)}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     selectedRoomId === null
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                      ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                      : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                   }`}
                 >
                   <Eye className="w-3.5 h-3.5" />
@@ -542,16 +551,16 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                       key={room.id}
                       type="button"
                       onClick={() => handleSelectRoom(room.id)}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                         isActive
-                          ? 'bg-blue-600 text-white'
-                          : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                          ? 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                          : 'text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
                       }`}
                     >
                       <span>{room.shortLabel}</span>
                       <span
                         className={`text-[11px] font-mono tabular-nums ${
-                          isActive ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'
+                          isActive ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                         }`}
                       >
                         {stat.percent}%
@@ -559,7 +568,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                       {occ.occupied && (
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
-                          style={{ backgroundColor: occ.occupantColor || '#2563EB' }}
+                          style={{ backgroundColor: occ.occupantColor || '#6366F1' }}
                           title={`${occ.occupantName} is in ${room.name}`}
                         />
                       )}
@@ -572,7 +581,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                 type="button"
                 onClick={() => handleSelectRoom(null)}
                 aria-label="Reset camera view"
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="p-2 rounded-full text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                 title="Reset Camera"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
@@ -583,56 +592,56 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
       </div>
 
       {/* Side Architectural Room Inspector (Outside WebGL canvas so 3D viewport stays 100% clear) */}
-      <div className="lg:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-5">
+      <div className="lg:col-span-4 rounded-3xl border border-zinc-200/90 dark:border-white/[0.08] bg-white dark:bg-[#111116] p-6 flex flex-col justify-between gap-5">
         {selectedRoomDef && selectedRoomStats && selectedRoomOcc ? (
           <>
             <div className="space-y-5">
               {/* Room Header */}
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
                 <div>
-                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                     Selected Room
                   </p>
-                  <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                  <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white mt-0.5">
                     {selectedRoomDef.name}
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                     {selectedRoomDef.description}
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <span className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                  <span className="text-2xl font-bold font-mono tabular-nums text-zinc-950 dark:text-white">
                     {selectedRoomStats.percent}%
                   </span>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                     {selectedRoomStats.completed}/{selectedRoomStats.total} done
                   </p>
                 </div>
               </div>
 
               {/* Real-Time Room Occupancy Control */}
-              <div className="space-y-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+              <div className="space-y-3 pb-4 border-b border-zinc-200/80 dark:border-white/[0.08]">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                  <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+                    <Users className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     Room Occupancy
                   </span>
-                  <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
                     {selectedRoomOcc.occupied ? `Occupied by ${selectedRoomOcc.occupantName}` : 'Available now'}
                   </span>
                 </div>
 
                 {selectedRoomOcc.occupied && (
-                  <div className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2.5">
+                  <div className="flex items-center gap-2.5 text-sm text-zinc-800 dark:text-zinc-200 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/60 dark:border-white/[0.06] rounded-2xl px-3.5 py-2.5">
                     <span
                       className="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: selectedRoomOcc.occupantColor || '#2563EB' }}
+                      style={{ backgroundColor: selectedRoomOcc.occupantColor || '#6366F1' }}
                     >
                       {selectedRoomOcc.occupantName.slice(0, 1).toUpperCase()}
                     </span>
                     <div className="min-w-0">
                       <p className="font-medium truncate">{selectedRoomOcc.occupantName}</p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
                         {selectedRoomOcc.activity || 'Working on room chores'}
                       </p>
                     </div>
@@ -648,7 +657,7 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                       placeholder="Optional activity (e.g. Wiping counters)"
                       maxLength={80}
                       aria-label="Room activity note"
-                      className="flex-1 min-w-0 px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="flex-1 min-w-0 px-3.5 py-2 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.03] text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                   )}
                   <button
@@ -660,10 +669,10 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                       );
                       setActivityInput('');
                     }}
-                    className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                    className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                       isCurrentUserInRoom
-                        ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 w-full'
-                        : 'bg-blue-600 text-white hover:bg-blue-700'
+                        ? 'bg-zinc-100 dark:bg-white/[0.08] text-zinc-800 dark:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-white/[0.14] w-full'
+                        : 'ms-btn-primary'
                     }`}
                   >
                     {isCurrentUserInRoom ? (
@@ -684,24 +693,24 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
               {/* Chores in Selected Room */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <h3 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
                     Chores in {selectedRoomDef.name}
                   </h3>
                   <button
                     type="button"
                     onClick={() => onOpenAddChoreForRoom(selectedRoomDef.id)}
-                    className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                    className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
                   >
                     + Add to room
                   </button>
                 </div>
 
                 {selectedRoomChores.length === 0 ? (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 py-4 text-center">
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 py-4 text-center">
                     No active chores assigned to this room.
                   </p>
                 ) : (
-                  <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+                  <ul className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
                     {selectedRoomChores.map((chore) => {
                       const assignee = members.find((m) => m.id === chore.assigneeId);
                       const isDone = chore.status === 'completed';
@@ -714,13 +723,13 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                             <p
                               className={`text-sm font-medium truncate ${
                                 isDone
-                                  ? 'line-through text-slate-400 dark:text-slate-500'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  ? 'line-through text-zinc-400 dark:text-zinc-500'
+                                  : 'text-zinc-900 dark:text-zinc-100'
                               }`}
                             >
                               {chore.title}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
                               {assignee?.name ?? 'Unassigned'} · {chore.priority} priority · +{chore.points} pts
                             </p>
                           </div>
@@ -729,10 +738,10 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                             disabled={isDone}
                             onClick={() => onCompleteChore(chore.id)}
                             aria-label={`Mark ${chore.title} done`}
-                            className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                               isDone
                                 ? 'bg-emerald-600 text-white cursor-default'
-                                : 'border border-slate-300 dark:border-slate-700 text-slate-400 hover:border-blue-600 hover:text-blue-600 cursor-pointer'
+                                : 'border border-zinc-300 dark:border-white/[0.2] text-zinc-400 hover:border-indigo-400 hover:text-indigo-400 cursor-pointer'
                             }`}
                           >
                             <Check className="w-4 h-4" />
@@ -746,29 +755,29 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
             </div>
 
             {/* Room Color Legend */}
-            <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="pt-3 border-t border-zinc-100 dark:border-white/[0.06] flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
               <span>Ring status:</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-medium">Green 100%</span>
-              <span className="text-blue-600 dark:text-blue-400 font-medium">Blue Active</span>
+              <span className="text-indigo-600 dark:text-indigo-400 font-medium">Blue Active</span>
               <span className="text-amber-600 dark:text-amber-400 font-medium">Amber &lt;50%</span>
-              <span className="text-red-600 dark:text-red-400 font-medium">Red Overdue</span>
+              <span className="text-rose-600 dark:text-rose-400 font-medium">Red Overdue</span>
             </div>
           </>
         ) : (
           /* Overview Summary when no single room is focused */
           <div className="space-y-4">
-            <div className="pb-3 border-b border-slate-200 dark:border-slate-800">
-              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            <div className="pb-3 border-b border-zinc-200/80 dark:border-white/[0.08]">
+              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
                 Apartment Overview
               </p>
-              <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+              <h2 className="text-xl font-bold tracking-tight text-zinc-950 dark:text-white mt-0.5">
                 All 5 Rooms Live
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
                 Click any room in the 3D scene or select one below to inspect tasks and live presence.
               </p>
             </div>
-            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+            <ul className="divide-y divide-zinc-100 dark:divide-white/[0.06]">
               {ROOM_DEFINITIONS.map((room) => {
                 const stat = roomProgress[room.id];
                 const occ = occupancy[room.id];
@@ -780,14 +789,14 @@ export const Apartment3DView: React.FC<Apartment3DViewProps> = ({
                       className="w-full flex items-center justify-between gap-3 text-left group cursor-pointer"
                     >
                       <div>
-                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+                        <p className="text-sm font-semibold text-zinc-950 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {room.name}
                         </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                        <p className="text-xs text-zinc-500 dark:text-zinc-400">
                           {occ.occupied ? `${occ.occupantName} · ${occ.activity || 'Present'}` : 'Vacant'}
                         </p>
                       </div>
-                      <span className="text-sm font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
+                      <span className="text-sm font-mono font-semibold tabular-nums text-zinc-800 dark:text-zinc-200">
                         {stat.percent}%
                       </span>
                     </button>

@@ -75,73 +75,73 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     color: entry.member.color,
   }));
 
-  const gridStroke = isDark ? '#1E293B' : '#E2E8F0';
-  const axisTick = isDark ? '#94A3B8' : '#64748B';
+  const gridStroke = isDark ? 'rgba(255,255,255,0.07)' : '#E4E4E7';
+  const axisTick = isDark ? '#A1A1AA' : '#71717A';
   const tooltipStyle = {
-    backgroundColor: isDark ? '#0F172A' : '#FFFFFF',
-    borderColor: isDark ? '#334155' : '#E2E8F0',
-    borderRadius: '10px',
-    color: isDark ? '#F8FAFC' : '#0F172A',
+    backgroundColor: isDark ? '#111116' : '#FFFFFF',
+    borderColor: isDark ? 'rgba(255,255,255,0.12)' : '#E4E4E7',
+    borderRadius: '14px',
+    color: isDark ? '#FAFAFA' : '#09090B',
     fontSize: '12px',
   };
 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
           Productivity &amp; Fairness Analytics
         </h2>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-0.5">
           Track completion momentum across weekly cycles, day-of-week rhythm, roommate equity, and room health.
         </p>
       </div>
 
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Week {weekNumber} Completion
           </p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-zinc-950 dark:text-white mt-1.5">
             {completionPct}%
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums mt-1">
             {totalCompleted} of {totalAssigned} chores done
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             On-Time Reliability
           </p>
           <p className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1.5">
             {overallOnTimePct}%
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums mt-1">
             {totalHistoricalOnTime} of {totalHistoricalCompleted} logged on time
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Fairness Equity Score
           </p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-blue-600 dark:text-blue-400 mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-indigo-600 dark:text-indigo-400 mt-1.5">
             {fairnessScore}/100
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             {fairnessScore >= 85 ? 'Balanced workload' : 'Rotation rebalancing'}
           </p>
         </div>
 
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
-          <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-5 sm:p-6">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Verified Completions
           </p>
-          <p className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
+          <p className="text-2xl font-bold font-mono tabular-nums text-zinc-950 dark:text-white mt-1.5">
             {completions.length}
           </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
             Tamper-proof timestamps
           </p>
         </div>
@@ -150,13 +150,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       {/* Primary Charts Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Weekly Productivity Trend */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
                 Weekly Completion Trend
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Assigned vs completed vs on-time tasks across Monday cycles
               </p>
             </div>
@@ -166,12 +166,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <AreaChart data={trendData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id="hcBlueGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
-                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#6366F1" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#6366F1" stopOpacity={0.02} />
                   </linearGradient>
                   <linearGradient id="hcGreenGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#16A34A" stopOpacity={0.24} />
-                    <stop offset="95%" stopColor="#16A34A" stopOpacity={0.02} />
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.24} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke={gridStroke} vertical={false} />
@@ -182,7 +182,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   type="monotone"
                   dataKey="assigned"
                   name="Assigned"
-                  stroke="#94A3B8"
+                  stroke="#71717A"
                   strokeWidth={1.75}
                   fill="none"
                   strokeDasharray="4 4"
@@ -192,7 +192,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   type="monotone"
                   dataKey="completed"
                   name="Completed"
-                  stroke="#2563EB"
+                  stroke="#6366F1"
                   strokeWidth={2.25}
                   fill="url(#hcBlueGrad)"
                   isAnimationActive={false}
@@ -201,7 +201,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   type="monotone"
                   dataKey="onTime"
                   name="On Time"
-                  stroke="#16A34A"
+                  stroke="#10B981"
                   strokeWidth={2}
                   fill="url(#hcGreenGrad)"
                   isAnimationActive={false}
@@ -212,12 +212,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </div>
 
         {/* Day of Week Completion Rhythm */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
               Day-of-Week Rhythm
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               When roommates complete chores during the Mon–Sun cycle
             </p>
           </div>
@@ -228,8 +228,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <XAxis dataKey="day" tick={{ fill: axisTick, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <YAxis allowDecimals={false} tick={{ fill: axisTick, fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Bar dataKey="completed" name="Completed" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={32} isAnimationActive={false} />
-                <Bar dataKey="onTime" name="On Time" fill="#0D9488" radius={[6, 6, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+                <Bar dataKey="completed" name="Completed" fill="#6366F1" radius={[6, 6, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+                <Bar dataKey="onTime" name="On Time" fill="#10B981" radius={[6, 6, 0, 0]} maxBarSize={32} isAnimationActive={false} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -239,13 +239,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       {/* Bottom Row: Fairness Share & Room Cleanliness */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Member Completion Share vs Equal Split */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
                 Member Completion Share
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Equal target split is {equalTargetShare}% per active roommate
               </p>
             </div>
@@ -277,7 +277,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <Tooltip contentStyle={tooltipStyle} formatter={(val) => [`${val ?? 0}%`, 'Share']} />
                 <ReferenceLine
                   x={equalTargetShare}
-                  stroke="#94A3B8"
+                  stroke="#71717A"
                   strokeDasharray="4 4"
                   label={{ value: 'Equal', fill: axisTick, fontSize: 10, position: 'top' }}
                 />
@@ -292,12 +292,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         </div>
 
         {/* Room Cleanliness Breakdown */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-6 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
               Room Completion Health
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
               Live cleanliness progress mirrored in the 3D apartment rings
             </p>
           </div>
@@ -306,24 +306,24 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               const stat = roomSummary[room.id];
               const barColor =
                 stat.overdue > 0
-                  ? 'bg-red-600'
+                  ? 'bg-rose-500'
                   : stat.percent >= 100
-                    ? 'bg-emerald-600'
+                    ? 'bg-emerald-500'
                     : stat.percent >= 50
-                      ? 'bg-blue-600'
+                      ? 'bg-indigo-500'
                       : 'bg-amber-500';
               return (
                 <li key={room.id} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-800 dark:text-slate-200">
+                    <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                       {room.name}
                     </span>
-                    <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                    <span className="font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                       {stat.completed}/{stat.total} done · {stat.percent}%
                       {stat.overdue > 0 ? ` · ${stat.overdue} overdue` : ''}
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div className="h-1.5 w-full rounded-full bg-zinc-100 dark:bg-white/[0.07] overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${barColor}`}
                       style={{ width: `${stat.percent}%` }}

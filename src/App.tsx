@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BarChart3,
   Bell,
@@ -66,11 +67,10 @@ type WorkspaceTab = 'space3d' | 'chores' | 'leaderboard' | 'analytics' | 'alerts
 function getInitialTheme(): boolean {
   try {
     const saved = localStorage.getItem('hc_theme');
-    if (saved === 'dark') return true;
     if (saved === 'light') return false;
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return true;
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -540,30 +540,30 @@ export default function App() {
     <div
       data-testid="workspace-shell"
       data-theme={isDark ? 'dark' : 'light'}
-      className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+      className="min-h-screen flex bg-[#F7F7F5] dark:bg-[#070709] text-zinc-950 dark:text-zinc-100"
     >
       {/* Desktop Sidebar Navigation */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-5 justify-between">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-zinc-200/85 dark:border-white/[0.08] bg-white dark:bg-[#0C0C10] px-4 py-5 justify-between">
         <div className="space-y-6">
           <div className="flex items-center justify-between px-2">
             <button
               type="button"
               onClick={() => setInWorkspace(false)}
               aria-label="HouseholdChores home"
-              className="inline-flex items-center gap-2.5 text-base font-extrabold tracking-tight text-slate-900 dark:text-white font-display cursor-pointer"
+              className="inline-flex items-center gap-2.5 text-base font-bold tracking-tight text-zinc-950 dark:text-white font-display cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0">
-                <Check className="w-4 h-4 stroke-[3]" />
+              <span className="w-7 h-7 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0">
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
               </span>
               HouseholdChores
             </button>
           </div>
 
-          <div className="px-2">
-            <p className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+          <div className="px-2 pb-4 border-b border-zinc-100 dark:border-white/[0.06]">
+            <p className="text-xs font-semibold text-zinc-950 dark:text-white truncate">
               {household.name}
             </p>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono tabular-nums mt-0.5">
               Week {household.weekNumber} · Code {household.inviteCode}
             </p>
           </div>
@@ -578,20 +578,27 @@ export default function App() {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
+                  className={`relative w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-blue-600 text-white'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                      ? 'text-white dark:text-zinc-950'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100/80 dark:hover:bg-white/[0.05] hover:text-zinc-950 dark:hover:text-white'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5">
+                  {active && (
+                    <motion.span
+                      layoutId="workspace-sidebar-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-full bg-zinc-950 dark:bg-white"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5">
                     <Icon className="w-4 h-4 shrink-0" />
                     <span className="whitespace-nowrap">{item.label}</span>
                   </span>
                   {item.badge ? (
                     <span
-                      className={`text-[11px] font-mono tabular-nums font-semibold ${
-                        active ? 'text-blue-100' : 'text-blue-600 dark:text-blue-400'
+                      className={`relative z-10 text-[11px] font-mono tabular-nums font-semibold ${
+                        active ? 'text-zinc-300 dark:text-zinc-700' : 'text-indigo-600 dark:text-indigo-400'
                       }`}
                     >
                       {item.badge}
@@ -604,19 +611,19 @@ export default function App() {
         </div>
 
         {/* Bottom Sidebar Controls: Active Roommate + Firebase Auth + Theme */}
-        <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="space-y-3 pt-4 border-t border-zinc-200/80 dark:border-white/[0.08]">
           <div className="px-1">
-            <label htmlFor="active-member-select" className="block text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+            <label htmlFor="active-member-select" className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
               Acting as roommate
             </label>
             <select
               id="active-member-select"
               value={activeMemberId}
               onChange={(e) => setActiveMemberId(e.target.value)}
-              className="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+              className="w-full px-3 py-1.5 text-xs font-medium rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
               {members.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={m.id} className="bg-white dark:bg-zinc-950">
                   {m.name} ({m.role})
                 </option>
               ))}
@@ -628,7 +635,7 @@ export default function App() {
               type="button"
               onClick={handleToggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-400 dark:hover:border-white/[0.22] transition-colors cursor-pointer"
             >
               {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
               <span>{isDark ? 'Light' : 'Dark'}</span>
@@ -638,7 +645,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full border border-zinc-200 dark:border-white/[0.1] text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Sign out</span>
@@ -648,7 +655,7 @@ export default function App() {
                 type="button"
                 disabled={authLoading}
                 onClick={handleSignInGoogle}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 dark:bg-blue-600 text-white text-xs font-semibold hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors cursor-pointer disabled:opacity-60"
+                className="ms-btn-primary flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer disabled:opacity-60"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Sign in</span>
@@ -656,7 +663,7 @@ export default function App() {
             )}
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 px-1 truncate">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 px-1 truncate">
             {user ? `Cloud sync: ${user.email}` : 'Interactive workspace · Sign in to sync'}
           </p>
         </div>
@@ -665,19 +672,19 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Context Header (Compact on mobile to obey <= 15% sticky height cap) */}
-        <header className="sticky top-0 z-20 h-14 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-20 h-14 bg-[#F7F7F5]/90 dark:bg-[#070709]/90 backdrop-blur-md border-b border-zinc-200/80 dark:border-white/[0.08] px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={() => setInWorkspace(false)}
               aria-label="Back to overview landing page"
-              className="lg:hidden w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 cursor-pointer"
+              className="lg:hidden w-7 h-7 rounded-lg bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex items-center justify-center shrink-0 cursor-pointer"
             >
-              <Check className="w-4 h-4 stroke-[3]" />
+              <Check className="w-3.5 h-3.5 stroke-[3]" />
             </button>
             <div className="min-w-0">
-              <p className="text-sm font-bold text-slate-900 dark:text-white truncate">
-                <span className="hidden sm:inline text-slate-400 dark:text-slate-500 font-normal">
+              <p className="text-sm font-semibold text-zinc-950 dark:text-white truncate">
+                <span className="hidden sm:inline text-zinc-400 dark:text-zinc-500 font-normal">
                   {household.name} /{' '}
                 </span>
                 {activeTabLabel}
@@ -690,7 +697,7 @@ export default function App() {
               type="button"
               onClick={handleToggleTheme}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="lg:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="lg:hidden p-2 rounded-full text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] cursor-pointer"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -698,30 +705,31 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab('alerts')}
               aria-label="Open alerts and notifications"
-              className="relative p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="relative p-2 rounded-full text-zinc-600 dark:text-zinc-300 hover:bg-zinc-200/70 dark:hover:bg-white/[0.08] cursor-pointer"
             >
               <Bell className="w-4 h-4" />
               {unreadAlertsCount > 0 && (
-                <span className="absolute top-1 right-1 text-[10px] font-mono font-bold text-blue-600 dark:text-blue-400">
+                <span className="absolute top-1 right-1 text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400">
                   {unreadAlertsCount}
                 </span>
               )}
             </button>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.96 }}
               onClick={() => {
                 setActiveTab('chores');
                 setPendingModalRoom('kitchen');
               }}
-              className="px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="ms-btn-primary px-4 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer"
             >
               New Chore
-            </button>
+            </motion.button>
           </div>
         </header>
 
         {authError && (
-          <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
+          <div className="mx-4 sm:mx-6 mt-4 px-4 py-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 flex items-center justify-between gap-3">
             <span>{authError}</span>
             <button
               type="button"
@@ -734,121 +742,131 @@ export default function App() {
           </div>
         )}
 
-        {/* Active View Viewport */}
+        {/* Active View Viewport with Smooth Motion Crossfade */}
         <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-8 max-w-7xl w-full mx-auto">
-          {activeTab === 'space3d' && (
-            <div className="space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                  <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                    3D Household Space &amp; Live Occupancy
-                  </h1>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">
-                    Inspect real-time room cleanliness rings, check in as a roommate, and complete room tasks directly.
-                  </p>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {activeTab === 'space3d' && (
+                <div className="space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                    <div>
+                      <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
+                        3D Household Space &amp; Live Occupancy
+                      </h1>
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        Inspect real-time room cleanliness rings, check in as a roommate, and complete room tasks directly.
+                      </p>
+                    </div>
+                    <p className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
+                      Week {household.weekNumber} · {chores.filter((c) => c.status === 'completed').length}/{chores.length} chores complete
+                    </p>
+                  </div>
+
+                  <Apartment3DView
+                    chores={chores}
+                    members={members}
+                    activeMemberId={activeMemberId}
+                    occupancy={occupancy}
+                    isDark={isDark}
+                    onCompleteChore={handleCompleteChore}
+                    onToggleRoomOccupancy={handleToggleRoomOccupancy}
+                    onOpenAddChoreForRoom={(roomId) => {
+                      setPendingModalRoom(roomId);
+                      setActiveTab('chores');
+                    }}
+                  />
                 </div>
-                <p className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                  Week {household.weekNumber} · {chores.filter((c) => c.status === 'completed').length}/{chores.length} chores complete
-                </p>
-              </div>
+              )}
 
-              <Apartment3DView
-                chores={chores}
-                members={members}
-                activeMemberId={activeMemberId}
-                occupancy={occupancy}
-                isDark={isDark}
-                onCompleteChore={handleCompleteChore}
-                onToggleRoomOccupancy={handleToggleRoomOccupancy}
-                onOpenAddChoreForRoom={(roomId) => {
-                  setPendingModalRoom(roomId);
-                  setActiveTab('chores');
-                }}
-              />
-            </div>
-          )}
+              {activeTab === 'chores' && (
+                <ChoresView
+                  weekNumber={household.weekNumber}
+                  cycleStartIso={household.cycleStartIso}
+                  chores={chores}
+                  members={members}
+                  completions={completions}
+                  activeMemberId={activeMemberId}
+                  initialModalRoom={pendingModalRoom}
+                  onClearInitialModalRoom={() => setPendingModalRoom(null)}
+                  onAddChore={handleAddChore}
+                  onCompleteChore={handleCompleteChore}
+                  onUpdateStatus={handleUpdateChoreStatus}
+                  onDeleteChore={handleDeleteChore}
+                  onAdvanceMonday={handleAdvanceMonday}
+                />
+              )}
 
-          {activeTab === 'chores' && (
-            <ChoresView
-              weekNumber={household.weekNumber}
-              cycleStartIso={household.cycleStartIso}
-              chores={chores}
-              members={members}
-              completions={completions}
-              activeMemberId={activeMemberId}
-              initialModalRoom={pendingModalRoom}
-              onClearInitialModalRoom={() => setPendingModalRoom(null)}
-              onAddChore={handleAddChore}
-              onCompleteChore={handleCompleteChore}
-              onUpdateStatus={handleUpdateChoreStatus}
-              onDeleteChore={handleDeleteChore}
-              onAdvanceMonday={handleAdvanceMonday}
-            />
-          )}
+              {activeTab === 'leaderboard' && (
+                <LeaderboardView
+                  members={members}
+                  activeMemberId={activeMemberId}
+                  onSelectActiveMember={(id) => {
+                    setActiveMemberId(id);
+                    const m = members.find((x) => x.id === id);
+                    if (m) showToast('Active roommate switched', `Now acting as ${m.name}.`);
+                  }}
+                  onAddRoommate={handleAddRoommate}
+                />
+              )}
 
-          {activeTab === 'leaderboard' && (
-            <LeaderboardView
-              members={members}
-              activeMemberId={activeMemberId}
-              onSelectActiveMember={(id) => {
-                setActiveMemberId(id);
-                const m = members.find((x) => x.id === id);
-                if (m) showToast('Active roommate switched', `Now acting as ${m.name}.`);
-              }}
-              onAddRoommate={handleAddRoommate}
-            />
-          )}
+              {activeTab === 'analytics' && (
+                <AnalyticsView
+                  weekNumber={household.weekNumber}
+                  chores={chores}
+                  members={members}
+                  completions={completions}
+                  weeklyHistory={INITIAL_WEEKLY_HISTORY}
+                  isDark={isDark}
+                />
+              )}
 
-          {activeTab === 'analytics' && (
-            <AnalyticsView
-              weekNumber={household.weekNumber}
-              chores={chores}
-              members={members}
-              completions={completions}
-              weeklyHistory={INITIAL_WEEKLY_HISTORY}
-              isDark={isDark}
-            />
-          )}
-
-          {activeTab === 'alerts' && (
-            <AlertsView
-              chores={chores}
-              members={members}
-              alertSettings={alertSettings}
-              notifications={notifications}
-              pushPermission={pushPermission}
-              onRequestBrowserPush={handleRequestBrowserPush}
-              onUpdateAlertSettings={handleUpdateAlertSettings}
-              onSendTestAlert={(priority) =>
-                dispatchNotification(
-                  `Test ${priority.toUpperCase()} priority alert`,
-                  `Reminder channel (${alertSettings.rules[priority].channel}) triggered ${alertSettings.rules[priority].leadMinutes}m threshold test.`,
-                  priority,
-                )
-              }
-              onMarkAllRead={() =>
-                setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
-              }
-              onCompleteChore={handleCompleteChore}
-              onRemindChore={(chore) => {
-                const assignee = members.find((m) => m.id === chore.assigneeId);
-                dispatchNotification(
-                  `Deadline reminder: ${chore.title}`,
-                  `Pinged ${assignee?.name ?? 'roommate'} for ${ROOM_MAP[chore.roomId].name} (${chore.priority} priority).`,
-                  chore.priority,
-                  chore.id,
-                  chore.roomId,
-                );
-              }}
-            />
-          )}
+              {activeTab === 'alerts' && (
+                <AlertsView
+                  chores={chores}
+                  members={members}
+                  alertSettings={alertSettings}
+                  notifications={notifications}
+                  pushPermission={pushPermission}
+                  onRequestBrowserPush={handleRequestBrowserPush}
+                  onUpdateAlertSettings={handleUpdateAlertSettings}
+                  onSendTestAlert={(priority) =>
+                    dispatchNotification(
+                      `Test ${priority.toUpperCase()} priority alert`,
+                      `Reminder channel (${alertSettings.rules[priority].channel}) triggered ${alertSettings.rules[priority].leadMinutes}m threshold test.`,
+                      priority,
+                    )
+                  }
+                  onMarkAllRead={() =>
+                    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+                  }
+                  onCompleteChore={handleCompleteChore}
+                  onRemindChore={(chore) => {
+                    const assignee = members.find((m) => m.id === chore.assigneeId);
+                    dispatchNotification(
+                      `Deadline reminder: ${chore.title}`,
+                      `Pinged ${assignee?.name ?? 'roommate'} for ${ROOM_MAP[chore.roomId].name} (${chore.priority} priority).`,
+                      chore.priority,
+                      chore.id,
+                      chore.roomId,
+                    );
+                  }}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </main>
       </div>
 
       {/* Mobile Bottom Navigation Bar (56px height; >= 44px tap targets) */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 grid grid-cols-5"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#0C0C10]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-white/[0.08] grid grid-cols-5"
       >
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -859,10 +877,10 @@ export default function App() {
               type="button"
               onClick={() => setActiveTab(item.id)}
               aria-current={active ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer ${
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer transition-colors ${
                 active
-                  ? 'text-blue-600 dark:text-blue-400'
-                  : 'text-slate-500 dark:text-slate-400'
+                  ? 'text-zinc-950 dark:text-white font-semibold'
+                  : 'text-zinc-500 dark:text-zinc-500'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -873,26 +891,33 @@ export default function App() {
       </nav>
 
       {/* Live Notification Toast */}
-      {toast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-18 lg:bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl px-4 py-3 shadow-lg border border-slate-700 dark:border-slate-200 flex items-start justify-between gap-3"
-        >
-          <div className="min-w-0">
-            <p className="text-xs font-bold">{toast.title}</p>
-            <p className="text-xs text-slate-300 dark:text-slate-600 mt-0.5">{toast.body}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setToast(null)}
-            aria-label="Dismiss alert toast"
-            className="p-1 text-slate-400 hover:text-white dark:hover:text-slate-900 cursor-pointer shrink-0"
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            role="status"
+            aria-live="polite"
+            initial={{ opacity: 0, y: 12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.97 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="fixed bottom-18 lg:bottom-6 right-4 sm:right-6 z-50 max-w-sm w-[calc(100vw-2rem)] bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 rounded-2xl px-4 py-3 shadow-2xl border border-white/10 dark:border-zinc-200 flex items-start justify-between gap-3"
           >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
+            <div className="min-w-0">
+              <p className="text-xs font-bold">{toast.title}</p>
+              <p className="text-xs text-zinc-300 dark:text-zinc-600 mt-0.5">{toast.body}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Dismiss alert toast"
+              className="p-1 text-zinc-400 hover:text-white dark:hover:text-zinc-950 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

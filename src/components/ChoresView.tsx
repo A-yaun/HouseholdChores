@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Archive,
   CalendarClock,
@@ -52,9 +53,9 @@ interface ChoresViewProps {
 type ViewTab = 'table' | 'board' | 'archive';
 
 const PRIORITY_TEXT_STYLE: Record<PriorityLevel, string> = {
-  high: 'text-red-600 dark:text-red-400 font-semibold',
+  high: 'text-rose-600 dark:text-rose-400 font-semibold',
   medium: 'text-amber-600 dark:text-amber-400 font-medium',
-  low: 'text-slate-500 dark:text-slate-400',
+  low: 'text-zinc-500 dark:text-zinc-400',
 };
 
 const RECURRENCE_LABEL: Record<RecurrenceCadence, string> = {
@@ -210,10 +211,10 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
       {/* Header Toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl font-extrabold tracking-tight text-zinc-950 dark:text-white">
             Week {weekNumber} Schedule
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 tabular-nums mt-0.5">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400 tabular-nums mt-0.5">
             Cycle starting {cycleStartIso} · {completedThisWeek}/{chores.length} completed · Rotates every Monday
           </p>
         </div>
@@ -221,7 +222,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
           <button
             type="button"
             onClick={onAdvanceMonday}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-white/[0.24] transition-colors whitespace-nowrap cursor-pointer"
           >
             <RotateCw className="w-3.5 h-3.5" />
             Next Monday
@@ -232,7 +233,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               setFormError(null);
               setIsModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="ms-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full transition-all whitespace-nowrap cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5" />
             Add Chore
@@ -240,13 +241,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
         </div>
       </div>
 
-      {/* View Switcher & Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3">
-        <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 w-fit">
+      {/* MotionSites-Style Segmented View Rail & Filters */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-3">
+        <div className="inline-flex items-center gap-1 p-1 rounded-full bg-zinc-100 dark:bg-white/[0.04] border border-zinc-200/70 dark:border-white/[0.06] w-full sm:w-fit justify-between sm:justify-start">
           {[
-            { id: 'table' as const, label: 'Table', icon: TableIcon },
-            { id: 'board' as const, label: 'Kanban Board', icon: Columns3 },
-            { id: 'archive' as const, label: 'Weekly Archive', icon: Archive },
+            { id: 'table' as const, label: 'Table', mobileLabel: 'Table', icon: TableIcon },
+            { id: 'board' as const, label: 'Kanban Board', mobileLabel: 'Board', icon: Columns3 },
+            { id: 'archive' as const, label: 'Weekly Archive', mobileLabel: 'Archive', icon: Archive },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = viewTab === tab.id;
@@ -255,14 +256,22 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setViewTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                className={`relative flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   active
-                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    ? 'text-white dark:text-zinc-950'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {tab.label}
+                {active && (
+                  <motion.span
+                    layoutId="chores-view-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-full bg-zinc-950 dark:bg-white"
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                <span className="relative z-10 sm:hidden">{tab.mobileLabel}</span>
+                <span className="relative z-10 hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}
@@ -271,14 +280,14 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
         {viewTab !== 'archive' ? (
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 sm:flex-none sm:w-52">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter chores..."
                 aria-label="Filter chores by title"
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full pl-9 pr-3.5 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.03] text-zinc-950 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
@@ -286,11 +295,11 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               value={roomFilter}
               onChange={(e) => setRoomFilter(e.target.value as RoomId | 'all')}
               aria-label="Filter by room"
-              className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="all">All rooms</option>
+              <option value="all" className="bg-white dark:bg-zinc-950">All rooms</option>
               {ROOM_DEFINITIONS.map((r) => (
-                <option key={r.id} value={r.id}>
+                <option key={r.id} value={r.id} className="bg-white dark:bg-zinc-950">
                   {r.name}
                 </option>
               ))}
@@ -300,21 +309,21 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               value={priorityFilter}
               onChange={(e) => setPriorityFilter(e.target.value as PriorityLevel | 'all')}
               aria-label="Filter by priority"
-              className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="px-3 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
-              <option value="all">All priorities</option>
-              <option value="high">High priority</option>
-              <option value="medium">Medium priority</option>
-              <option value="low">Low priority</option>
+              <option value="all" className="bg-white dark:bg-zinc-950">All priorities</option>
+              <option value="high" className="bg-white dark:bg-zinc-950">High priority</option>
+              <option value="medium" className="bg-white dark:bg-zinc-950">Medium priority</option>
+              <option value="low" className="bg-white dark:bg-zinc-950">Low priority</option>
             </select>
 
             <button
               type="button"
               onClick={() => setOnlyMine((v) => !v)}
-              className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap cursor-pointer ${
                 onlyMine
-                  ? 'bg-blue-600 border-blue-600 text-white'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  ? 'bg-zinc-950 dark:bg-white border-zinc-950 dark:border-white text-white dark:text-zinc-950'
+                  : 'border-zinc-200 dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.06]'
               }`}
             >
               My chores
@@ -322,7 +331,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <label htmlFor="archive-week-select" className="text-xs text-slate-500 dark:text-slate-400">
+            <label htmlFor="archive-week-select" className="text-xs text-zinc-500 dark:text-zinc-400">
               Archive cycle:
             </label>
             <select
@@ -331,11 +340,11 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               onChange={(e) =>
                 setArchiveWeekFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
               }
-              className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-200"
+              className="px-3 py-1.5 text-xs rounded-full border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-800 dark:text-zinc-200"
             >
-              <option value="all">All recorded weeks</option>
+              <option value="all" className="bg-white dark:bg-zinc-950">All recorded weeks</option>
               {availableArchiveWeeks.map((wk) => (
-                <option key={wk} value={wk}>
+                <option key={wk} value={wk} className="bg-white dark:bg-zinc-950">
                   Week {wk}
                 </option>
               ))}
@@ -346,10 +355,10 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
 
       {/* TAB 1: TABLE VIEW */}
       {viewTab === 'table' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl overflow-hidden">
           {filteredChores.length === 0 ? (
             <div className="p-10 text-center space-y-3">
-              <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                 No chores match the current filters.
               </p>
               <button
@@ -360,7 +369,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                   setPriorityFilter('all');
                   setOnlyMine(false);
                 }}
-                className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
+                className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
               >
                 Reset filters
               </button>
@@ -368,7 +377,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
           ) : (
             <>
               {/* Mobile Compact List (< md) */}
-              <ul className="md:hidden divide-y divide-slate-100 dark:divide-slate-800">
+              <ul className="md:hidden divide-y divide-zinc-100 dark:divide-white/[0.06]">
                 {filteredChores.map((chore) => {
                   const assignee = memberMap.get(chore.assigneeId);
                   const isDone = chore.status === 'completed';
@@ -381,10 +390,10 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                             disabled={isDone}
                             onClick={() => onCompleteChore(chore.id)}
                             aria-label={`Complete ${chore.title}`}
-                            className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                            className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                               isDone
                                 ? 'bg-emerald-600 text-white cursor-default'
-                                : 'border border-slate-300 dark:border-slate-700 text-transparent hover:border-blue-600 cursor-pointer'
+                                : 'border border-zinc-300 dark:border-white/[0.2] text-transparent hover:border-indigo-400 cursor-pointer'
                             }`}
                           >
                             <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -393,13 +402,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                             <p
                               className={`text-sm font-semibold leading-snug ${
                                 isDone
-                                  ? 'line-through text-slate-400 dark:text-slate-500'
-                                  : 'text-slate-900 dark:text-slate-100'
+                                  ? 'line-through text-zinc-400 dark:text-zinc-500'
+                                  : 'text-zinc-950 dark:text-zinc-100'
                               }`}
                             >
                               {chore.title}
                             </p>
-                            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
                               {ROOM_MAP[chore.roomId].name} ·{' '}
                               <span className={`capitalize ${PRIORITY_TEXT_STYLE[chore.priority]}`}>
                                 {chore.priority}
@@ -408,7 +417,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                             </p>
                           </div>
                         </div>
-                        <span className="text-xs font-mono font-semibold tabular-nums text-slate-600 dark:text-slate-300 shrink-0">
+                        <span className="text-xs font-mono font-semibold tabular-nums text-zinc-600 dark:text-zinc-300 shrink-0">
                           +{chore.points}
                         </span>
                       </div>
@@ -417,11 +426,11 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                         <div className="flex items-center gap-2">
                           <span
                             className="w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0"
-                            style={{ backgroundColor: assignee?.color ?? '#2563EB' }}
+                            style={{ backgroundColor: assignee?.color ?? '#6366F1' }}
                           >
                             {(assignee?.name ?? '?').slice(0, 1)}
                           </span>
-                          <span className="font-medium text-slate-700 dark:text-slate-300">
+                          <span className="font-medium text-zinc-700 dark:text-zinc-300">
                             {assignee?.name ?? 'Unassigned'}
                           </span>
                         </div>
@@ -439,7 +448,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                                 chore.status === 'in_progress' ? 'todo' : 'in_progress',
                               )
                             }
-                            className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium cursor-pointer"
+                            className="px-3 py-1 rounded-full border border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 font-medium cursor-pointer"
                           >
                             {chore.status === 'in_progress' ? 'Pause' : 'Start'}
                           </button>
@@ -454,16 +463,16 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <th className="py-3 pl-5 pr-3">Chore</th>
-                    <th className="py-3 px-3">Assignee</th>
-                    <th className="py-3 px-3">Room &amp; Cadence</th>
-                    <th className="py-3 px-3">Priority &amp; Due</th>
-                    <th className="py-3 px-3 text-right">Pts</th>
-                    <th className="py-3 pl-3 pr-5 text-right">Action</th>
+                  <tr className="border-b border-zinc-200/80 dark:border-white/[0.08] text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                    <th className="py-3.5 pl-6 pr-3">Chore</th>
+                    <th className="py-3.5 px-3">Assignee</th>
+                    <th className="py-3.5 px-3">Room &amp; Cadence</th>
+                    <th className="py-3.5 px-3">Priority &amp; Due</th>
+                    <th className="py-3.5 px-3 text-right">Pts</th>
+                    <th className="py-3.5 pl-3 pr-6 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 text-sm">
+                <tbody className="divide-y divide-zinc-100 dark:divide-white/[0.06] text-sm">
                   {filteredChores.map((chore) => {
                     const assignee = memberMap.get(chore.assigneeId);
                     const nextAssignee = memberMap.get(chore.nextAssigneeId);
@@ -471,19 +480,19 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                     return (
                       <tr
                         key={chore.id}
-                        className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                        className="hover:bg-zinc-50/80 dark:hover:bg-white/[0.03] transition-colors"
                       >
-                        <td className="py-3.5 pl-5 pr-3 min-w-[220px]">
+                        <td className="py-3.5 pl-6 pr-3 min-w-[220px]">
                           <div className="flex items-start gap-2.5">
                             <button
                               type="button"
                               disabled={isDone}
                               onClick={() => onCompleteChore(chore.id)}
                               aria-label={`Complete ${chore.title}`}
-                              className={`mt-0.5 w-6 h-6 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                              className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 transition-colors ${
                                 isDone
                                   ? 'bg-emerald-600 text-white cursor-default'
-                                  : 'border border-slate-300 dark:border-slate-700 text-transparent hover:border-blue-600 hover:text-blue-500 cursor-pointer'
+                                  : 'border border-zinc-300 dark:border-white/[0.2] text-transparent hover:border-indigo-400 hover:text-indigo-400 cursor-pointer'
                               }`}
                             >
                               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -492,13 +501,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                               <p
                                 className={`font-semibold ${
                                   isDone
-                                    ? 'line-through text-slate-400 dark:text-slate-500'
-                                    : 'text-slate-900 dark:text-slate-100'
+                                    ? 'line-through text-zinc-400 dark:text-zinc-500'
+                                    : 'text-zinc-950 dark:text-zinc-100'
                                 }`}
                               >
                                 {chore.title}
                               </p>
-                              <p className="text-xs text-slate-500 dark:text-slate-400 truncate max-w-xs">
+                              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate max-w-xs">
                                 {isDone && chore.completedAtIso
                                   ? `Locked · Done ${formatTimestamp(chore.completedAtIso)}`
                                   : chore.description || `Next Mon: ${nextAssignee?.name ?? 'Auto'}`}
@@ -510,25 +519,25 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                           <div className="flex items-center gap-2">
                             <span
                               className="w-7 h-7 rounded-full text-white text-xs font-bold flex items-center justify-center shrink-0"
-                              style={{ backgroundColor: assignee?.color ?? '#2563EB' }}
+                              style={{ backgroundColor: assignee?.color ?? '#6366F1' }}
                             >
                               {(assignee?.name ?? '?').slice(0, 1)}
                             </span>
                             <div>
-                              <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                              <p className="text-xs font-semibold text-zinc-950 dark:text-zinc-100">
                                 {assignee?.name ?? 'Unassigned'}
                               </p>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                                 Next: {nextAssignee?.name ?? '—'}
                               </p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3.5 px-3 whitespace-nowrap">
-                          <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
+                          <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200">
                             {ROOM_MAP[chore.roomId].name}
                           </p>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                             {RECURRENCE_LABEL[chore.recurrence]}
                           </p>
                         </td>
@@ -536,14 +545,14 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                           <p className={`text-xs capitalize ${PRIORITY_TEXT_STYLE[chore.priority]}`}>
                             {chore.priority} priority
                           </p>
-                          <p className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                          <p className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                             {isDone ? 'Completed' : formatShortDue(chore.dueAtIso)}
                           </p>
                         </td>
-                        <td className="py-3.5 px-3 text-right font-mono text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+                        <td className="py-3.5 px-3 text-right font-mono text-xs font-semibold tabular-nums text-zinc-700 dark:text-zinc-300">
                           +{chore.points}
                         </td>
-                        <td className="py-3.5 pl-3 pr-5 text-right whitespace-nowrap">
+                        <td className="py-3.5 pl-3 pr-6 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             {!isDone && (
                               <button
@@ -554,7 +563,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                                     chore.status === 'in_progress' ? 'todo' : 'in_progress',
                                   )
                                 }
-                                className="px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                className="px-3 py-1 text-xs font-medium rounded-full border border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.08] transition-colors cursor-pointer"
                               >
                                 {chore.status === 'in_progress' ? 'Pause' : 'Start'}
                               </button>
@@ -572,7 +581,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                                 type="button"
                                 onClick={() => onDeleteChore(chore.id)}
                                 aria-label={`Delete ${chore.title}`}
-                                className="p-1.5 text-slate-400 hover:text-red-600 dark:hover:text-red-400 rounded-md transition-colors cursor-pointer"
+                                className="p-1.5 text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-full transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -604,17 +613,17 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
             return (
               <div
                 key={col.status}
-                className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col gap-3"
+                className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl p-5 flex flex-col gap-3"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">{col.label}</h3>
-                  <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-white/[0.06]">
+                  <h3 className="text-sm font-bold text-zinc-950 dark:text-white">{col.label}</h3>
+                  <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                     {items.length}
                   </span>
                 </div>
 
                 {items.length === 0 ? (
-                  <p className="text-xs text-slate-400 dark:text-slate-500 py-8 text-center">
+                  <p className="text-xs text-zinc-400 dark:text-zinc-500 py-8 text-center">
                     No chores in this column
                   </p>
                 ) : (
@@ -624,17 +633,17 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                       return (
                         <div
                           key={chore.id}
-                          className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-3.5 space-y-2.5"
+                          className="rounded-2xl border border-zinc-200/80 dark:border-white/[0.07] bg-zinc-50 dark:bg-white/[0.025] p-4 space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                            <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-100 leading-snug">
                               {chore.title}
                             </p>
-                            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
+                            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400 shrink-0">
                               +{chore.points}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                          <p className="text-xs text-zinc-500 dark:text-zinc-400">
                             {ROOM_MAP[chore.roomId].name} ·{' '}
                             <span className={PRIORITY_TEXT_STYLE[chore.priority]}>
                               {chore.priority}
@@ -645,11 +654,11 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                             <div className="flex items-center gap-2">
                               <span
                                 className="w-6 h-6 rounded-full text-white text-[11px] font-bold flex items-center justify-center"
-                                style={{ backgroundColor: assignee?.color ?? '#2563EB' }}
+                                style={{ backgroundColor: assignee?.color ?? '#6366F1' }}
                               >
                                 {(assignee?.name ?? '?').slice(0, 1)}
                               </span>
-                              <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                              <span className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
                                 {assignee?.name}
                               </span>
                             </div>
@@ -659,14 +668,14 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => onUpdateStatus(chore.id, 'in_progress')}
-                                  className="px-2 py-1 text-[11px] font-medium rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 cursor-pointer"
+                                  className="px-2.5 py-1 text-[11px] font-medium rounded-full bg-white dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.12] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/[0.12] cursor-pointer"
                                 >
                                   Start
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => onCompleteChore(chore.id)}
-                                  className="px-2 py-1 text-[11px] font-semibold rounded bg-blue-600 text-white hover:bg-blue-700 cursor-pointer"
+                                  className="ms-btn-primary px-2.5 py-1 text-[11px] font-semibold rounded-full cursor-pointer"
                                 >
                                   Done
                                 </button>
@@ -677,7 +686,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => onCompleteChore(chore.id)}
-                                className="px-2.5 py-1 text-[11px] font-semibold rounded bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                                className="px-3 py-1 text-[11px] font-semibold rounded-full bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
                               >
                                 Mark Done
                               </button>
@@ -703,51 +712,51 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
 
       {/* TAB 3: READ-ONLY WEEKLY ARCHIVE */}
       {viewTab === 'archive' && (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+        <div className="bg-white dark:bg-[#111116] border border-zinc-200/90 dark:border-white/[0.08] rounded-3xl overflow-hidden">
+          <div className="px-6 py-4 border-b border-zinc-200/80 dark:border-white/[0.08] flex items-center justify-between gap-4">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+              <h3 className="text-sm font-bold text-zinc-950 dark:text-white">
                 Tamper-Proof Completion Archive
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">
                 Append-only log of finished chores across closed and active Monday cycles.
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
               {filteredCompletions.length} records
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  <th className="py-3 pl-5 pr-3">Cycle</th>
+                <tr className="border-b border-zinc-200/80 dark:border-white/[0.08] text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                  <th className="py-3 pl-6 pr-3">Cycle</th>
                   <th className="py-3 px-3">Chore</th>
                   <th className="py-3 px-3">Room</th>
                   <th className="py-3 px-3">Completed By</th>
                   <th className="py-3 px-3">Timestamp</th>
-                  <th className="py-3 pl-3 pr-5 text-right">Points</th>
+                  <th className="py-3 pl-3 pr-6 text-right">Points</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+              <tbody className="divide-y divide-zinc-100 dark:divide-white/[0.06] text-xs">
                 {filteredCompletions.map((rec) => (
                   <tr key={rec.id}>
-                    <td className="py-3 pl-5 pr-3 font-mono font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-3 pl-6 pr-3 font-mono font-medium text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                       Week {rec.weekNumber}
                     </td>
-                    <td className="py-3 px-3 font-semibold text-slate-900 dark:text-slate-100">
+                    <td className="py-3 px-3 font-semibold text-zinc-950 dark:text-zinc-100">
                       {rec.choreTitle}
                     </td>
-                    <td className="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <td className="py-3 px-3 text-zinc-600 dark:text-zinc-300 whitespace-nowrap">
                       {ROOM_MAP[rec.roomId]?.name ?? rec.roomId}
                     </td>
-                    <td className="py-3 px-3 font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
+                    <td className="py-3 px-3 font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
                       {rec.memberName}
                     </td>
-                    <td className="py-3 px-3 font-mono tabular-nums text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                    <td className="py-3 px-3 font-mono tabular-nums text-zinc-500 dark:text-zinc-400 whitespace-nowrap">
                       {formatTimestamp(rec.completedAtIso)} · {rec.onTime ? 'On time' : 'Late'}
                     </td>
-                    <td className="py-3 pl-3 pr-5 text-right font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                    <td className="py-3 pl-3 pr-6 text-right font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                       +{rec.pointsAwarded}
                     </td>
                   </tr>
@@ -764,13 +773,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-chore-heading"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
         >
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+          <div className="w-full max-w-lg rounded-3xl bg-white dark:bg-[#111116] border border-zinc-200 dark:border-white/[0.12] p-6 space-y-5 max-h-[90vh] overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-2">
-                <CalendarClock className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                <h3 id="add-chore-heading" className="text-lg font-bold text-slate-900 dark:text-white">
+                <CalendarClock className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+                <h3 id="add-chore-heading" className="text-lg font-bold tracking-tight text-zinc-950 dark:text-white">
                   Schedule Recurring Chore
                 </h3>
               </div>
@@ -778,7 +787,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                className="p-1.5 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -786,13 +795,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
 
             <form onSubmit={handleSubmitChore} className="space-y-4">
               {formError && (
-                <p role="alert" className="text-xs font-medium text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2">
+                <p role="alert" className="text-xs font-medium text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 rounded-2xl px-3.5 py-2.5">
                   {formError}
                 </p>
               )}
 
               <div>
-                <label htmlFor="chore-title" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="chore-title" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Chore title
                 </label>
                 <input
@@ -803,12 +812,12 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Wipe kitchen counters & stovetop"
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.03] text-zinc-950 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div>
-                <label htmlFor="chore-notes" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="chore-notes" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   Notes (optional)
                 </label>
                 <textarea
@@ -818,23 +827,23 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Supplies location or checklist steps..."
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3.5 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.03] text-zinc-950 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="chore-room" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="chore-room" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Room (3D linked)
                   </label>
                   <select
                     id="chore-room"
                     value={roomId}
                     onChange={(e) => setRoomId(e.target.value as RoomId)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                   >
                     {ROOM_DEFINITIONS.map((r) => (
-                      <option key={r.id} value={r.id}>
+                      <option key={r.id} value={r.id} className="bg-white dark:bg-zinc-950">
                         {r.name}
                       </option>
                     ))}
@@ -842,42 +851,42 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                 </div>
 
                 <div>
-                  <label htmlFor="chore-recurrence" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="chore-recurrence" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Recurrence schedule
                   </label>
                   <select
                     id="chore-recurrence"
                     value={recurrence}
                     onChange={(e) => setRecurrence(e.target.value as RecurrenceCadence)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                   >
-                    <option value="daily">Daily</option>
-                    <option value="weekly">Weekly (Monday rotation)</option>
-                    <option value="biweekly">Bi-weekly</option>
-                    <option value="monthly">Monthly</option>
+                    <option value="daily" className="bg-white dark:bg-zinc-950">Daily</option>
+                    <option value="weekly" className="bg-white dark:bg-zinc-950">Weekly (Monday rotation)</option>
+                    <option value="biweekly" className="bg-white dark:bg-zinc-950">Bi-weekly</option>
+                    <option value="monthly" className="bg-white dark:bg-zinc-950">Monthly</option>
                   </select>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label htmlFor="chore-priority" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="chore-priority" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Alert priority
                   </label>
                   <select
                     id="chore-priority"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as PriorityLevel)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                   >
-                    <option value="high">High</option>
-                    <option value="medium">Medium</option>
-                    <option value="low">Low</option>
+                    <option value="high" className="bg-white dark:bg-zinc-950">High</option>
+                    <option value="medium" className="bg-white dark:bg-zinc-950">Medium</option>
+                    <option value="low" className="bg-white dark:bg-zinc-950">Low</option>
                   </select>
                 </div>
 
                 <div>
-                  <label htmlFor="chore-points" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="chore-points" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Leaderboard pts
                   </label>
                   <input
@@ -888,22 +897,22 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                     step={5}
                     value={points}
                     onChange={(e) => setPoints(Number(e.target.value))}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="chore-assignee" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                  <label htmlFor="chore-assignee" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                     Starting assignee
                   </label>
                   <select
                     id="chore-assignee"
                     value={assigneeId}
                     onChange={(e) => setAssigneeId(e.target.value)}
-                    className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                    className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                   >
                     {members.map((m) => (
-                      <option key={m.id} value={m.id}>
+                      <option key={m.id} value={m.id} className="bg-white dark:bg-zinc-950">
                         {m.name}
                       </option>
                     ))}
@@ -912,7 +921,7 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
               </div>
 
               <div>
-                <label htmlFor="chore-due" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="chore-due" className="block text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-1">
                   First deadline
                 </label>
                 <input
@@ -920,10 +929,10 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                   type="datetime-local"
                   value={dueDateStr}
                   onChange={(e) => setDueDateStr(e.target.value)}
-                  className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100"
+                  className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-zinc-200 dark:border-white/[0.1] bg-zinc-50 dark:bg-white/[0.04] text-zinc-950 dark:text-zinc-100"
                 />
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
-                  Next Monday rotation handoff: <strong className="text-slate-700 dark:text-slate-200">{previewNextAssignee?.name ?? 'Auto'}</strong>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1.5">
+                  Next Monday rotation handoff: <strong className="text-zinc-800 dark:text-zinc-200">{previewNextAssignee?.name ?? 'Auto'}</strong>
                 </p>
               </div>
 
@@ -931,13 +940,13 @@ export const ChoresView: React.FC<ChoresViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/[0.08] rounded-full transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors cursor-pointer"
+                  className="ms-btn-primary px-5 py-2 text-xs font-semibold rounded-full transition-all cursor-pointer"
                 >
                   Save Chore
                 </button>
