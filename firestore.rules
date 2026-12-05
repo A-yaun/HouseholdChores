@@ -1,0 +1,276 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAppAdmin() {
+      return isVerified() && request.auth.token.email == 'adrianyaun23@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidRoomId(roomId) {
+      return roomId is string && roomId in ['kitchen', 'living', 'bathroom', 'dining', 'laundry'];
+    }
+
+    // --- Relational Master Gate Helpers ---
+    function householdExists(householdId) {
+      return exists(/databases/$(database)/documents/households/$(householdId));
+    }
+
+    function isHouseholdOwner(householdId) {
+      return isVerified()
+        && householdExists(householdId)
+        && get(/databases/$(database)/documents/households/$(householdId)).data.ownerId == request.auth.uid;
+    }
+
+    function isHouseholdMember(householdId) {
+      return isHouseholdOwner(householdId)
+        || (isVerified() && exists(/databases/$(database)/documents/households/$(householdId)/members/$(request.auth.uid)));
+    }
+
+    // --- Entity Validation Blueprints (Synchronized with firebase-blueprint.json) ---
+    function isValidHousehold(data) {
+      return data.keys().hasAll(['name', 'ownerId', 'inviteCode', 'weekNumber', 'cycleStartIso', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'ownerId', 'inviteCode', 'weekNumber', 'cycleStartIso', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.ownerId is string && isValidId(data.ownerId)
+        && data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 16 && data.inviteCode.matches('^[A-Z0-9\\-]+$')
+        && data.weekNumber is int && data.weekNumber >= 1 && data.weekNumber <= 10000
+        && data.cycleStartIso is string && data.cycleStartIso.size() >= 8 && data.cycleStartIso.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data) {
+      return data.keys().hasAll(['name', 'role', 'color', 'rotationOrder', 'points', 'streak', 'completedCount', 'onTimeCount', 'active', 'joinedAt'])
+        && data.keys().hasOnly(['name', 'uid', 'role', 'color', 'rotationOrder', 'points', 'streak', 'completedCount', 'onTimeCount', 'active', 'joinedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 50
+        && (!('uid' in data) || (data.uid is string && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]*$')))
+        && data.role is string && data.role in ['admin', 'member']
+        && data.color is string && data.color.size() <= 16 && data.color.matches('^#[0-9a-fA-F]{6}$')
+        && data.rotationOrder is int && data.rotationOrder >= 0 && data.rotationOrder <= 100
+        && data.points is int && data.points >= 0 && data.points <= 1000000
+        && data.streak is int && data.streak >= 0 && data.streak <= 10000
+        && data.completedCount is int && data.completedCount >= 0 && data.completedCount <= 100000
+        && data.onTimeCount is int && data.onTimeCount >= 0 && data.onTimeCount <= 100000
+        && data.active is bool
+        && data.joinedAt is timestamp;
+    }
+
+    function isValidChore(data) {
+      return data.keys().hasAll(['title', 'roomId', 'priority', 'recurrence', 'points', 'assigneeId', 'nextAssigneeId', 'status', 'dueAtIso', 'locked', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'description', 'roomId', 'priority', 'recurrence', 'points', 'assigneeId', 'nextAssigneeId', 'status', 'dueAtIso', 'completedAtIso', 'completedBy', 'locked', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && (!('description' in data) || (data.description is string && data.description.size() <= 400))
+        && isValidRoomId(data.roomId)
+        && data.priority is string && data.priority in ['high', 'medium', 'low']
+        && data.recurrence is string && data.recurrence in ['daily', 'weekly', 'biweekly', 'monthly']
+        && data.points is int && data.points >= 5 && data.points <= 500
+        && data.assigneeId is string && isValidId(data.assigneeId)
+        && data.nextAssigneeId is string && isValidId(data.nextAssigneeId)
+        && data.status is string && data.status in ['todo', 'in_progress', 'completed']
+        && data.dueAtIso is string && data.dueAtIso.size() >= 8 && data.dueAtIso.size() <= 40
+        && (!('completedAtIso' in data) || (data.completedAtIso is string && data.completedAtIso.size() <= 40))
+        && (!('completedBy' in data) || (data.completedBy is string && data.completedBy.size() <= 128))
+        && data.locked is bool
+        && data.createdBy is string && isValidId(data.createdBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCompletion(data) {
+      return data.keys().hasAll(['choreId', 'choreTitle', 'roomId', 'memberId', 'memberName', 'weekNumber', 'pointsAwarded', 'onTime', 'recordedBy', 'completedAt'])
+        && data.keys().hasOnly(['choreId', 'choreTitle', 'roomId', 'memberId', 'memberName', 'weekNumber', 'pointsAwarded', 'onTime', 'recordedBy', 'completedAt'])
+        && data.choreId is string && isValidId(data.choreId)
+        && data.choreTitle is string && data.choreTitle.size() >= 1 && data.choreTitle.size() <= 100
+        && isValidRoomId(data.roomId)
+        && data.memberId is string && isValidId(data.memberId)
+        && data.memberName is string && data.memberName.size() >= 1 && data.memberName.size() <= 50
+        && data.weekNumber is int && data.weekNumber >= 1 && data.weekNumber <= 10000
+        && data.pointsAwarded is int && data.pointsAwarded >= 0 && data.pointsAwarded <= 500
+        && data.onTime is bool
+        && data.recordedBy is string && data.recordedBy == request.auth.uid
+        && data.completedAt is timestamp && data.completedAt == request.time;
+    }
+
+    function isValidOccupancy(data, roomId) {
+      return data.keys().hasAll(['roomId', 'occupied', 'occupantId', 'occupantName', 'occupantColor', 'activity', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'occupied', 'occupantId', 'occupantName', 'occupantColor', 'activity', 'updatedBy', 'updatedAt'])
+        && isValidRoomId(data.roomId) && data.roomId == roomId
+        && data.occupied is bool
+        && data.occupantId is string && data.occupantId.size() <= 128
+        && data.occupantName is string && data.occupantName.size() <= 50
+        && data.occupantColor is string && data.occupantColor.size() <= 16
+        && data.activity is string && data.activity.size() <= 80
+        && data.updatedBy is string && data.updatedBy == request.auth.uid
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserPublic(data) {
+      return data.keys().hasAll(['displayName', 'householdId', 'updatedAt'])
+        && data.keys().hasOnly(['displayName', 'householdId', 'updatedAt'])
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60
+        && data.householdId is string && isValidId(data.householdId)
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidUserPrivate(data) {
+      return data.keys().hasAll(['email', 'theme', 'browserPushEnabled', 'quietHoursEnabled', 'highLeadMinutes', 'mediumLeadMinutes', 'lowLeadMinutes', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'theme', 'browserPushEnabled', 'quietHoursEnabled', 'highLeadMinutes', 'mediumLeadMinutes', 'lowLeadMinutes', 'updatedAt'])
+        && data.email is string && data.email.size() <= 160
+        && data.theme is string && data.theme in ['light', 'dark']
+        && data.browserPushEnabled is bool
+        && data.quietHoursEnabled is bool
+        && data.highLeadMinutes is int && data.highLeadMinutes >= 5 && data.highLeadMinutes <= 10080
+        && data.mediumLeadMinutes is int && data.mediumLeadMinutes >= 5 && data.mediumLeadMinutes <= 10080
+        && data.lowLeadMinutes is int && data.lowLeadMinutes >= 5 && data.lowLeadMinutes <= 10080
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // --- Collection: /households/{householdId} ---
+    match /households/{householdId} {
+      allow get: if isVerified() && isValidId(householdId)
+        && (existing().ownerId == request.auth.uid || isHouseholdMember(householdId) || isAppAdmin());
+      allow list: if isVerified() && (existing().ownerId == request.auth.uid || isAppAdmin());
+      allow create: if isVerified()
+        && isValidId(householdId)
+        && isValidHousehold(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(householdId)
+        && isValidHousehold(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAppAdmin() ||
+          (existing().ownerId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'weekNumber', 'cycleStartIso', 'updatedAt'])) ||
+          (isHouseholdMember(householdId) && incoming().diff(existing()).affectedKeys().hasOnly(['weekNumber', 'cycleStartIso', 'updatedAt']))
+        );
+      allow delete: if isVerified() && isValidId(householdId)
+        && (existing().ownerId == request.auth.uid || isAppAdmin());
+
+      // --- Subcollection: /households/{householdId}/members/{memberId} ---
+      match /members/{memberId} {
+        allow get: if isVerified() && isValidId(householdId) && isValidId(memberId) && (isHouseholdMember(householdId) || isAppAdmin());
+        allow list: if isVerified() && (isHouseholdMember(householdId) || isAppAdmin());
+        allow create: if isVerified()
+          && isValidId(householdId) && isValidId(memberId)
+          && isValidMember(incoming())
+          && incoming().joinedAt == request.time
+          && (isHouseholdOwner(householdId) || isAppAdmin());
+        allow update: if isVerified()
+          && isValidId(householdId) && isValidId(memberId)
+          && isValidMember(incoming())
+          && incoming().joinedAt == existing().joinedAt
+          && (
+            isAppAdmin() ||
+            (isHouseholdOwner(householdId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'role', 'color', 'rotationOrder', 'points', 'streak', 'completedCount', 'onTimeCount', 'active'])) ||
+            (isHouseholdMember(householdId) && incoming().role == existing().role && incoming().diff(existing()).affectedKeys().hasOnly(['points', 'streak', 'completedCount', 'onTimeCount']))
+          );
+        allow delete: if isVerified() && isValidId(householdId) && isValidId(memberId)
+          && (isHouseholdOwner(householdId) || isAppAdmin());
+      }
+
+      // --- Subcollection: /households/{householdId}/chores/{choreId} ---
+      match /chores/{choreId} {
+        allow get: if isVerified() && isValidId(householdId) && isValidId(choreId) && (isHouseholdMember(householdId) || isAppAdmin());
+        allow list: if isVerified() && (isHouseholdMember(householdId) || isAppAdmin());
+        allow create: if isVerified()
+          && isValidId(householdId) && isValidId(choreId)
+          && isValidChore(incoming())
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && (isHouseholdMember(householdId) || isAppAdmin());
+        allow update: if isVerified()
+          && isValidId(householdId) && isValidId(choreId)
+          && isValidChore(incoming())
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAppAdmin() ||
+            (isHouseholdOwner(householdId) && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'roomId', 'priority', 'recurrence', 'points', 'assigneeId', 'nextAssigneeId', 'status', 'dueAtIso', 'completedAtIso', 'completedBy', 'locked', 'updatedAt'])) ||
+            (isHouseholdMember(householdId) && existing().locked == false && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'completedAtIso', 'completedBy', 'locked', 'updatedAt']))
+          );
+        allow delete: if isVerified() && isValidId(householdId) && isValidId(choreId)
+          && (isHouseholdOwner(householdId) || isAppAdmin());
+      }
+
+      // --- Subcollection: /households/{householdId}/completions/{completionId} (Tamper-Proof Append-Only) ---
+      match /completions/{completionId} {
+        allow get: if isVerified() && isValidId(householdId) && isValidId(completionId) && (isHouseholdMember(householdId) || isAppAdmin());
+        allow list: if isVerified() && (isHouseholdMember(householdId) || isAppAdmin());
+        allow create: if isVerified()
+          && isValidId(householdId) && isValidId(completionId)
+          && isValidCompletion(incoming())
+          && (isHouseholdMember(householdId) || isAppAdmin());
+        allow update, delete: if false;
+      }
+
+      // --- Subcollection: /households/{householdId}/occupancy/{roomId} ---
+      match /occupancy/{roomId} {
+        allow get: if isVerified() && isValidId(householdId) && isValidRoomId(roomId) && (isHouseholdMember(householdId) || isAppAdmin());
+        allow list: if isVerified() && (isHouseholdMember(householdId) || isAppAdmin());
+        allow create: if isVerified()
+          && isValidId(householdId) && isValidRoomId(roomId)
+          && isValidOccupancy(incoming(), roomId)
+          && (isHouseholdMember(householdId) || isAppAdmin());
+        allow update: if isVerified()
+          && isValidId(householdId) && isValidRoomId(roomId)
+          && isValidOccupancy(incoming(), roomId)
+          && (isHouseholdMember(householdId) || isAppAdmin())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['occupied', 'occupantId', 'occupantName', 'occupantColor', 'activity', 'updatedBy', 'updatedAt']);
+        allow delete: if isVerified() && isValidId(householdId) && isValidRoomId(roomId)
+          && (isHouseholdOwner(householdId) || isAppAdmin());
+      }
+    }
+
+    // --- Collection: /users/{userId} (PII-Split Architecture) ---
+    match /users/{userId} {
+      allow get: if isVerified() && isValidId(userId) && (request.auth.uid == userId || isAppAdmin());
+      allow list: if false;
+      allow create: if isVerified() && isValidId(userId) && request.auth.uid == userId && isValidUserPublic(incoming());
+      allow update: if isVerified() && isValidId(userId) && request.auth.uid == userId
+        && isValidUserPublic(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'householdId', 'updatedAt']);
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isVerified() && isValidId(userId) && docId == 'settings' && (request.auth.uid == userId || isAppAdmin());
+        allow list: if false;
+        allow create: if isVerified() && isValidId(userId) && docId == 'settings' && request.auth.uid == userId && isValidUserPrivate(incoming());
+        allow update: if isVerified() && isValidId(userId) && docId == 'settings' && request.auth.uid == userId
+          && isValidUserPrivate(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'theme', 'browserPushEnabled', 'quietHoursEnabled', 'highLeadMinutes', 'mediumLeadMinutes', 'lowLeadMinutes', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+  }
+}

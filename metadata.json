@@ -1,0 +1,6 @@
+{
+  "name": "HouseholdChores",
+  "description": "Shared-living chore rotation, real-time 3D room occupancy visualizer, roommate leaderboard, customizable priority deadline alerts, and fairness analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,387 @@
+{
+  "entities": {
+    "Household": {
+      "title": "Household",
+      "description": "Shared-living household container storing rotation cycle metadata and owner identity.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the household."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the household creator/admin."
+        },
+        "inviteCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Short join code for roommates."
+        },
+        "weekNumber": {
+          "type": "integer",
+          "description": "Current weekly rotation cycle index (starting at 1)."
+        },
+        "cycleStartIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO date of the Monday starting the current cycle."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["name", "ownerId", "inviteCode", "weekNumber", "cycleStartIso", "createdAt", "updatedAt"]
+    },
+    "HouseholdMember": {
+      "title": "HouseholdMember",
+      "description": "A roommate participating in chore rotation and leaderboard scoring.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50,
+          "description": "Display name of the roommate."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]*$",
+          "description": "Optional linked Firebase Auth UID (empty for non-login profiles)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "member"],
+          "description": "Household role."
+        },
+        "color": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Hex avatar accent color."
+        },
+        "rotationOrder": {
+          "type": "integer",
+          "description": "Zero-indexed Monday rotation slot."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Cumulative leaderboard points."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current consecutive on-time chore streak."
+        },
+        "completedCount": {
+          "type": "integer",
+          "description": "Total completed chores."
+        },
+        "onTimeCount": {
+          "type": "integer",
+          "description": "Total chores completed on or before deadline."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether member participates in weekly rotation."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when member joined."
+        }
+      },
+      "required": ["name", "role", "color", "rotationOrder", "points", "streak", "completedCount", "onTimeCount", "active", "joinedAt"]
+    },
+    "Chore": {
+      "title": "Chore",
+      "description": "A scheduled or recurring household chore assigned to a room and roommate.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short task title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional notes or checklist hints."
+        },
+        "roomId": {
+          "type": "string",
+          "enum": ["kitchen", "living", "bathroom", "dining", "laundry"],
+          "description": "Target room identifier mapped to 3D floor plan."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["high", "medium", "low"],
+          "description": "Priority level used for deadline alerts."
+        },
+        "recurrence": {
+          "type": "string",
+          "enum": ["daily", "weekly", "biweekly", "monthly"],
+          "description": "Recurring schedule cadence."
+        },
+        "points": {
+          "type": "integer",
+          "description": "Leaderboard points awarded on completion."
+        },
+        "assigneeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Member ID currently assigned for this cycle."
+        },
+        "nextAssigneeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Member ID who receives the chore on next Monday rotation."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["todo", "in_progress", "completed"],
+          "description": "Current workflow state."
+        },
+        "dueAtIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp deadline."
+        },
+        "completedAtIso": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "ISO timestamp when chore was checked off."
+        },
+        "completedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Member ID who completed the chore."
+        },
+        "locked": {
+          "type": "boolean",
+          "description": "Tamper-proof lock once completed."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["title", "roomId", "priority", "recurrence", "points", "assigneeId", "nextAssigneeId", "status", "dueAtIso", "locked", "createdBy", "createdAt", "updatedAt"]
+    },
+    "CompletionLog": {
+      "title": "CompletionLog",
+      "description": "Immutable tamper-proof record of a completed chore for archives and analytics.",
+      "type": "object",
+      "properties": {
+        "choreId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "choreTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "roomId": {
+          "type": "string",
+          "enum": ["kitchen", "living", "bathroom", "dining", "laundry"]
+        },
+        "memberId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "weekNumber": {
+          "type": "integer"
+        },
+        "pointsAwarded": {
+          "type": "integer"
+        },
+        "onTime": {
+          "type": "boolean"
+        },
+        "recordedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["choreId", "choreTitle", "roomId", "memberId", "memberName", "weekNumber", "pointsAwarded", "onTime", "recordedBy", "completedAt"]
+    },
+    "RoomOccupancy": {
+      "title": "RoomOccupancy",
+      "description": "Real-time presence state for a single room in the 3D apartment floor plan.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "enum": ["kitchen", "living", "bathroom", "dining", "laundry"]
+        },
+        "occupied": {
+          "type": "boolean"
+        },
+        "occupantId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "occupantName": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "occupantColor": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "activity": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "occupied", "occupantId", "occupantName", "occupantColor", "activity", "updatedBy", "updatedAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Non-PII link between an authenticated user and their active household.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "householdId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["displayName", "householdId", "updatedAt"]
+    },
+    "UserPrivateSettings": {
+      "title": "UserPrivateSettings",
+      "description": "PII-isolated personal alert settings, email, and theme preference.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        },
+        "browserPushEnabled": {
+          "type": "boolean"
+        },
+        "quietHoursEnabled": {
+          "type": "boolean"
+        },
+        "highLeadMinutes": {
+          "type": "integer"
+        },
+        "mediumLeadMinutes": {
+          "type": "integer"
+        },
+        "lowLeadMinutes": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "theme", "browserPushEnabled", "quietHoursEnabled", "highLeadMinutes", "mediumLeadMinutes", "lowLeadMinutes", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/households/{householdId}": {
+      "schema": { "$ref": "#/entities/Household" },
+      "description": "Root household document with weekly rotation state."
+    },
+    "/households/{householdId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/HouseholdMember" },
+      "description": "Scalable subcollection of roommates and leaderboard tallies."
+    },
+    "/households/{householdId}/chores/{choreId}": {
+      "schema": { "$ref": "#/entities/Chore" },
+      "description": "Active recurring chores and current cycle assignments."
+    },
+    "/households/{householdId}/completions/{completionId}": {
+      "schema": { "$ref": "#/entities/CompletionLog" },
+      "description": "Immutable historical log of completed chores for weekly archives and analytics."
+    },
+    "/households/{householdId}/occupancy/{roomId}": {
+      "schema": { "$ref": "#/entities/RoomOccupancy" },
+      "description": "Real-time room occupancy documents powering the 3D apartment view."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "User-to-household mapping without PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateSettings" },
+      "description": "Owner-only PII and customizable notification alert preferences."
+    }
+  }
+}
